@@ -784,6 +784,8 @@ function bindD(h){
   const syncU=()=>{const c=(document.querySelector('[name=dcat]:checked')||{}).value;g('dwy').hidden=c!=='geb';g('dicw').hidden=c==='geb';g('dicg').hidden=c!=='geb';g('dmulti').hidden=!!g('dy').value;g('dun').hidden=!g('dy').value};
   $$('[name=dcat]').forEach(r=>r.onchange=()=>{if(r.value==='geb'){g('dy').value='y1';g('dal').checked=true;g('dtm').hidden=true}syncU()});
   g('dal').onchange=e=>{g('dtm').hidden=e.target.checked};
+  const pre=id=>{const el=g(id);if(!el)return;const f=()=>{el.min=g('dd').value||'';if(!el.value&&g('dd').value)el.value=g('dd').value};['touchstart','mousedown','focus'].forEach(t=>el.addEventListener(t,f,{passive:true}))};pre('de');pre('du');
+  g('dd').addEventListener('change',()=>{const d=g('dd').value;['de','du'].forEach(id=>{const el=g(id);if(el&&el.value&&el.value<d)el.value=d})});
   g('dy').onchange=syncU;
   g('dsv').onclick=()=>{const t=g('dt').value.trim(),date=g('dd').value,ms=x=>g('dmsg').textContent=x;
    if(!t){ms('Bitte gib einen Titel ein.');g('dt').focus();return}
