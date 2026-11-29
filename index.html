@@ -224,6 +224,9 @@ button.gp{border:0;cursor:pointer;font-family:inherit}
 .dkr input[type=text]{flex:1;min-width:0}
 input[type=time]{width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
 [hidden]{display:none!important}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;min-height:48px;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+.grid>*{min-width:0}
 .nfr{display:flex;gap:10px;align-items:center;margin:14px 0 6px}.nfr select{flex:1;min-width:0}
 .nal{margin:8px 0 0}.nal input:checked+span,.nr input:checked+span{text-decoration:none}
 .nr{display:flex;align-items:center;gap:12px;min-height:56px;margin:6px 0;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer}
@@ -419,7 +422,7 @@ let HV='day',HDO=0,HF=null,HO=true,HSK=null,HE=null;
 let NF=null,NW=4,NSEL=new Set(),NMSG='';
 /* Vergangene, noch offene Aufgaben (Fenster schon vorbei, kein Status) */
 function pastOcc(weeks,p){const now=new Date(),td=dstr(now),cw=monOf(now),out=[],seen=new Set();
- const push=(o,ws,end)=>{if(dstr(end)>=td||seen.has(o.key))return;if(o.t.created&&end.getTime()+864e5<o.t.created)return;if(stOf(o.key)||swOpen(o.key))return;if(p!=='all'&&o.p!==p)return;seen.add(o.key);out.push({...o,ws,end})};
+ const push=(o,ws,end)=>{if(dstr(end)>=td||seen.has(o.key))return;if(stOf(o.key)||swOpen(o.key))return;if(p!=='all'&&o.p!==p)return;seen.add(o.key);out.push({...o,ws,end})};
  for(let i=0;i<=weeks;i++){const ws=addD(cw,-7*i);occs(ws).forEach(o=>{const end=o.slot==='A'?addD(ws,Math.max(...DAYS[o.p].map(d=>(d+6)%7))):addD(ws,6);push(o,ws,end)})}
  for(let i=0;i<=Math.ceil(weeks/4);i++){const y=now.getFullYear(),m=now.getMonth()-i,d0=new Date(y,m,1);moccs(d0.getFullYear(),d0.getMonth()).forEach(o=>push(o,d0,new Date(d0.getFullYear(),d0.getMonth()+1,0)))}
  return out.sort((a,b)=>b.end-a.end||a.t.title.localeCompare(b.t.title,'de'))}
