@@ -224,6 +224,13 @@ button.gp{border:0;cursor:pointer;font-family:inherit}
 .dkr input[type=text]{flex:1;min-width:0}
 input[type=time]{width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
 [hidden]{display:none!important}
+.evi{flex:none;display:grid;place-items:center;border-radius:50%;align-self:center}
+.qr .evi{margin:2px 0}
+.dics .dcc svg{flex:none;color:var(--ac)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px}.seg2 button{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-weight:700;cursor:pointer}.seg2 button[aria-pressed=true]{background:var(--ac);color:var(--ink);border-color:var(--ac)}
+.dlm{margin:20px 0 6px}
+.dlr{display:flex;gap:10px;align-items:flex-start}.dld{flex:none;width:40px;padding-top:12px;text-align:center}.dld b{display:block;font-size:20px;line-height:1}.dld span{font-size:12px;color:var(--sub)}
+.dlr.td .dld b{color:var(--ac)}.dle{flex:1;min-width:0}
 .wbox{transition:opacity .35s,transform .35s}.wbox.out{opacity:0;transform:scale(.85)}
 .zres{animation:zin .45s cubic-bezier(.2,1.4,.4,1)}@keyframes zin{from{opacity:0;transform:scale(.9)}}
 @media (prefers-reduced-motion:reduce){.zres{animation:none}}
@@ -658,7 +665,23 @@ function bindG(h){
 /* ---- Jurassic Dates: gemeinsamer Kalender ---- */
 const isD=h=>h==='termine'||/^d-/.test(h);
 const DCAT0=[{id:'fabi',n:'Fabi',c:'#7FA36B'},{id:'gigi',n:'Gigi',c:'#D98C5F'},{id:'beide',n:'Beide',c:'#4A90D9'},{id:'geb',n:'Geburtstage',c:'#C9518A'}];
-const EV=()=>S.events=S.events||[],DCT=()=>S.dcats=S.dcats||DCAT0.map(x=>({...x}));
+const EV=()=>S.events=S.events||[],DCT=()=>{const c=S.dcats=S.dcats||DCAT0.map(x=>({...x}));if(!c.some(x=>x.id==='feiertag'))c.push({id:'feiertag',n:'Feiertage',c:'#8C7A3C'});return c};
+/* Gesetzliche Feiertage Hessen, werden für jedes Jahr berechnet */
+const HOLC={};
+function holidays(y){if(HOLC[y])return HOLC[y];const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g2=Math.floor((b-f+1)/3),h=(19*a+b-d-g2+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1,E=new Date(y,mo-1,da),o=(n,t)=>[dstr(addD(E,n)),t];
+ const L=[[y+'-01-01','Neujahr'],o(-2,'Karfreitag'),o(1,'Ostermontag'),[y+'-05-01','Tag der Arbeit'],o(39,'Christi Himmelfahrt'),o(50,'Pfingstmontag'),o(60,'Fronleichnam'),[y+'-10-03','Tag der Deutschen Einheit'],[y+'-12-25','1. Weihnachtstag'],[y+'-12-26','2. Weihnachtstag']];
+ const M={};L.forEach(([ds,t])=>M[ds]=t);return HOLC[y]=M}
+const EIC={cake:['Geburtstag','<path d="M4 21h16v-8H4z"/><path d="M4 16.5c2 1.4 3.8 1.4 5.3 0 1.5 1.4 3.9 1.4 5.4 0 1.5 1.4 3.3 1.4 5.3 0"/><path d="M12 13V9.5"/><path d="M12 7c-1-.9-1-2.4 0-3.6 1 1.2 1 2.7 0 3.6z"/><path d="M7.5 13v-2M16.5 13v-2"/>'],
+ trip:['Urlaub','<circle cx="12" cy="9" r="3.8"/><path d="M12 2.3v1.4M5.6 5l1 1M18.4 5l-1 1M3 9h1.5M19.5 9H21"/><path d="M2.5 18.5c2.3-1.8 4.7-1.8 7 0s4.7 1.8 7 0c1.6-1.2 3.2-1.5 5-.8"/>'],
+ music:['Konzert','<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="16" r="2.6"/>'],
+ work:['Arbeit','<rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M3 13h18"/>'],
+ friends:['Freunde','<circle cx="9" cy="8" r="3.3"/><path d="M3 20c0-3.4 2.7-5.8 6-5.8s6 2.4 6 5.8"/><circle cx="17" cy="9" r="2.6"/><path d="M16.6 14.2c2.7.2 4.4 2.2 4.4 4.8"/>'],
+ misc:['Sonstiges','<path d="M12 3.5l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.2l-5.1 2.7 1.1-5.6-4.2-3.9 5.7-.7z"/>'],
+ flag:['Feiertag','<path d="M5.5 21V4M5.5 4.5h12l-2.5 4 2.5 4h-12"/>']};
+const eic=(k,sz=20)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(EIC[k]||EIC.misc)[1]}</svg>`;
+const icoOf=e=>e.hol?'flag':e.cat==='geb'?'cake':(EIC[e.icon]?e.icon:'misc');
+const ebub=(e,c,sz=40)=>`<span class="evi" style="width:${sz}px;height:${sz}px;color:${c.c};background:${c.c}22">${eic(icoOf(e),Math.round(sz/2))}</span>`;
+const holOn=ds=>{const t=holidays(+ds.slice(0,4))[ds];return t?[{id:'hol-'+ds,title:t,cat:'feiertag',date:ds,allDay:true,hol:true}]:[]};
 const dcOf=id=>DCT().find(c=>c.id===id)||DCT().find(c=>c.id==='beide')||DCT()[0]||{id:'',n:'Ohne',c:'#8A8A8A'};
 const WDL=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'],WDS=['Mo','Di','Mi','Do','Fr','Sa','So'];
 let DV='month',DSEL=null,DHID=[],DE=null,DNEW='';
@@ -677,19 +700,27 @@ function evOn(e,ds){
  if(rp==='y1'){const y=+ds.slice(0,4);if(y<+e.date.slice(0,4))return false;let md=e.date.slice(5);if(md==='02-29'&&!leap(y))md='02-28';return ds.slice(5)===md}
  return ds>=e.date&&ds<=(e.end&&e.end>e.date?e.end:e.date)}
 const evSort=(a,b)=>(a.allDay?'':a.time||'99')<(b.allDay?'':b.time||'99')?-1:(a.allDay?'':a.time||'99')>(b.allDay?'':b.time||'99')?1:a.title.localeCompare(b.title,'de');
-const evDay=ds=>EV().filter(e=>!DHID.includes(e.cat)&&evOn(e,ds)).sort(evSort);
+const evDay=ds=>EV().filter(e=>evOn(e,ds)).concat(holOn(ds)).filter(e=>!DHID.includes(e.cat)).sort(evSort);
 const evTime=e=>e.allDay||!e.time?'Ganztägig':e.time+(e.timeEnd?' – '+e.timeEnd:'')+' Uhr';
 function evAge(e,ds){if(e.cat!=='geb'||repOf(e)!=='y1'||!e.withYear)return'';const a=+ds.slice(0,4)-+e.date.slice(0,4);return a>0?` (${a})`:''}
 function evRow(e,ds){const c=dcOf(e.cat),multi=!repOf(e)&&e.end&&e.end>e.date;
- return `<button class="ev" data-ev="${e.id}"><span class="evb" style="background:${c.c}"></span><span class="evt"><b>${esc(e.title)}${evAge(e,ds)}</b><small>${evTime(e)} · ${esc(c.n)}${multi?' · bis '+dde(e.end):''}${repOf(e)&&!(e.cat==='geb'&&repOf(e)==='y1')?' · '+RPS[repOf(e)]:''}</small>${e.note?`<small class="evn">${esc(e.note)}</small>`:''}</span></button>`}
+ if(e.hol)return `<div class="ev" style="cursor:default">${ebub(e,c)}<span class="evt"><b>${esc(e.title)}</b><small>Gesetzlicher Feiertag in Hessen</small></span></div>`;
+ return `<button class="ev" data-ev="${e.id}">${ebub(e,c)}<span class="evt"><b>${esc(e.title)}${evAge(e,ds)}</b><small>${evTime(e)} · ${esc(c.n)}${multi?' · bis '+dde(e.end):''}${repOf(e)&&!(e.cat==='geb'&&repOf(e)==='y1')?' · '+RPS[repOf(e)]:''}</small>${e.note?`<small class="evn">${esc(e.note)}</small>`:''}</span></button>`}
 function upcoming(n){const out=[],t=new Date();for(let i=0;i<400&&out.length<n;i++){const ds=dstr(addD(t,i));evDay(ds).forEach(e=>{if(out.length<n&&!out.some(o=>o.e.id===e.id))out.push({e,ds})})}return out}
 const dLong=ds=>pd(ds).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
 function dHead(){const sel=dSel(),d=pd(sel);
  const filt=`<div class="dfl">${DCT().map(c=>`<button class="dfc" data-dh="${c.id}" aria-pressed="${!DHID.includes(c.id)}"><i style="background:${c.c}"></i>${esc(c.n)}</button>`).join('')}</div>`;
- const vt=`<div class="vt" role="tablist" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['month','Monat'],['week','Woche']].map(([k,t])=>`<button role="tab" data-dv="${k}" aria-selected="${DV===k}">${t}</button>`).join('')}</div>`;
+ const vt=`<div class="vt" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['month','Monat'],['week','Woche'],['list','Liste']].map(([k,t])=>`<button role="tab" data-dv="${k}" aria-selected="${DV===k}">${t}</button>`).join('')}</div>`;
  const lbl=DV==='month'?`<b>${MN[d.getMonth()]}</b><span>${d.getFullYear()}</span>`:(()=>{const ws=monOf(d),we=addD(ws,6);return `<b>KW ${isoW(d)}</b><span>${fmt(ws)} – ${fmt(we)}${we.getFullYear()}</span>`})();
  return `<div class="wrap hl"><div class="gh"><a class="gb" href="#start" aria-label="Zurück zum Start">${svg('gback',26)}</a><h1>Jurassic Dates</h1><button class="gp" data-dadd="${sel}" aria-label="Neuer Termin">+</button></div>${vt}
- <div class="wk"><button data-dm="-1" aria-label="Zurück">‹</button><div>${lbl}</div><button data-dm="1" aria-label="Vor">›</button></div>${filt}`}
+ ${DV==='list'?'':`<div class="wk"><button data-dm="-1" aria-label="Zurück">‹</button><div>${lbl}</div><button data-dm="1" aria-label="Vor">›</button></div>`}${filt}`}
+let DLN=12,DPAST=false;
+function listV(){const t=new Date(),td=dstr(t),start=DPAST?addD(t,-365):t,days=DPAST?365:Math.round((new Date(t.getFullYear(),t.getMonth()+DLN,t.getDate())-t)/864e5);let out='',lastM='',seen=new Set(),n=0;
+ for(let i=0;i<=days;i++){const x=addD(start,i),ds=dstr(x);if(DPAST&&ds>=td)break;
+  const l=evDay(ds).filter(e=>{const multi=!repOf(e)&&e.end&&e.end>e.date;if(!multi)return true;if(seen.has(e.id))return false;seen.add(e.id);return true});
+  if(!l.length)continue;const mk=MN[x.getMonth()]+' '+x.getFullYear();if(mk!==lastM){out+=`<h2 class="cat dlm">${mk}</h2>`;lastM=mk}
+  out+=`<div class="dlr${ds===td?' td':''}"><div class="dld"><b>${x.getDate()}</b><span>${WDS[(x.getDay()+6)%7]}</span></div><div class="dle">${l.map(e=>evRow(e,ds)).join('')}</div></div>`;n++}
+ return `<div class="seg2"><button data-dp="0" aria-pressed="${!DPAST}">Kommende</button><button data-dp="1" aria-pressed="${DPAST}">Vergangene</button></div>`+out+(n?'':`<p class="sub" style="text-align:center;margin:24px 0">${DPAST?'Keine Termine im letzten Jahr.':'Keine kommenden Termine.'}</p>`)+(!DPAST?`<button class="btn ghost" data-dmore="1" style="width:100%;margin-top:12px">Weitere 12 Monate anzeigen</button>`:'')}
 function monthV(){const sel=dSel(),d=pd(sel),y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1),start=monOf(first),td=dstr(new Date());let cells='';
  for(let i=0;i<42;i++){const x=addD(start,i);if(i>=35&&x.getMonth()!==m)break;const ds=dstr(x),l=evDay(ds),out=x.getMonth()!==m;
   cells+=`<button class="mc${out?' out':''}${ds===td?' td':''}" data-ds="${ds}"${ds===sel?' aria-current="date"':''} aria-label="${dLong(ds)}, ${l.length} Termine"><b>${x.getDate()}</b><span class="mdots">${l.slice(0,3).map(e=>`<i style="background:${dcOf(e.cat).c}"></i>`).join('')}${l.length>3?'<em>+</em>':''}</span></button>`}
@@ -700,10 +731,12 @@ function monthV(){const sel=dSel(),d=pd(sel),y=d.getFullYear(),m=d.getMonth(),fi
 function weekV(){const ws=monOf(pd(dSel())),td=dstr(new Date());
  return Array.from({length:7},(_,i)=>{const x=addD(ws,i),ds=dstr(x),l=evDay(ds);
   return `<div class="wd${ds===td?' td':''}"><div class="wdh"><b>${WDL[i]}</b><span>${fmt(x)}</span><button class="wda" data-dadd="${ds}" aria-label="Termin am ${dLong(ds)} anlegen">+</button></div>${l.length?l.map(e=>evRow(e,ds)).join(''):'<p class="sub wde">Frei</p>'}</div>`}).join('')}
-function dForm(h){const e=h==='d-edit'?EV().find(x=>x.id===DE):null,n=!e,v=e||{title:'',cat:S.user==='gigi'?'gigi':'fabi',date:DNEW||dSel(),end:'',allDay:false,time:'',timeEnd:'',rep:'',until:'',withYear:false,note:''};const vr=repOf(v);
+function dForm(h){const e=h==='d-edit'?EV().find(x=>x.id===DE):null,n=!e,v=e||{title:'',cat:S.user==='gigi'?'gigi':'fabi',date:DNEW||dSel(),end:'',allDay:false,time:'',timeEnd:'',rep:'',until:'',withYear:false,note:'',icon:'misc'};const vr=repOf(v),vi=EIC[v.icon]&&v.icon!=='cake'&&v.icon!=='flag'?v.icon:'misc';
  return `<div class="wrap"><a class="back" href="#termine">← Abbrechen</a><h1>${n?'Neuer Termin':'Termin bearbeiten'}</h1>
  <section class="card"><label for="dt">Titel</label><input id="dt" type="text" value="${esc(v.title)}" placeholder="z. B. Zahnarzt, Kino, Omas Geburtstag">
- <label>Kategorie</label><div class="dcs" role="radiogroup">${DCT().map(c=>`<label class="dcc"><input type="radio" name="dcat" value="${c.id}"${v.cat===c.id?' checked':''}><i style="background:${c.c}"></i>${esc(c.n)}</label>`).join('')}</div>
+ <label>Kategorie</label><div class="dcs" role="radiogroup">${DCT().filter(c=>c.id!=='feiertag').map(c=>`<label class="dcc"><input type="radio" name="dcat" value="${c.id}"${v.cat===c.id?' checked':''}><i style="background:${c.c}"></i>${esc(c.n)}</label>`).join('')}</div>
+ <div id="dicw"${v.cat==='geb'?' hidden':''}><label>Icon</label><div class="dcs dics" role="radiogroup">${['trip','music','work','friends','misc'].map(k=>`<label class="dcc"><input type="radio" name="dico" value="${k}"${vi===k?' checked':''}>${eic(k,20)}${EIC[k][0]}</label>`).join('')}</div></div>
+ <p class="sub" id="dicg"${v.cat==='geb'?'':' hidden'} style="display:flex;align-items:center;gap:8px;margin:12px 0 0">${eic('cake',20)} Geburtstage bekommen immer die Torte.</p>
  <label for="dd">${v.cat==='geb'?'Geburtstag':'Datum'}</label><input id="dd" type="date" value="${v.date}">
  <label class="chk dchk"><input type="checkbox" id="dal"${v.allDay?' checked':''}><span>Ganztägig</span></label>
  <div class="grid" id="dtm"${v.allDay?' hidden':''}><div><label for="dtf">Von</label><input id="dtf" type="time" value="${v.time||''}"></div><div><label for="dtt">Bis</label><input id="dtt" type="time" value="${v.timeEnd||''}"></div></div>
@@ -716,36 +749,39 @@ function dForm(h){const e=h==='d-edit'?EV().find(x=>x.id===DE):null,n=!e,v=e||{t
  ${n?'':`<button class="btn ghost" id="ddel" style="width:100%;margin-top:10px">Termin löschen</button>`}
  <p class="sub" style="margin-top:16px">Angelegt ${e&&e.by?'von '+P[e.by].n:'von '+P[S.user].n}.</p></div>`}
 function dCats(){return `<div class="wrap"><a class="back" href="#termine">← Jurassic Dates</a><h1>Kategorien</h1><p class="sub">Farbe antippen zum Ändern. Termine einer gelöschten Kategorie landen bei „Beide“.</p>
- <section class="card">${DCT().map(c=>`<div class="dkr"><input type="color" value="${c.c}" data-kc="${c.id}" aria-label="Farbe ${esc(c.n)}"><input type="text" value="${esc(c.n)}" data-kn="${c.id}" aria-label="Name"><button class="x" data-kd="${c.id}" aria-label="${esc(c.n)} löschen"${['beide','geb'].includes(c.id)?' disabled style="visibility:hidden"':''}>×</button></div>`).join('')}</section>
+ <section class="card">${DCT().map(c=>`<div class="dkr"><input type="color" value="${c.c}" data-kc="${c.id}" aria-label="Farbe ${esc(c.n)}"><input type="text" value="${esc(c.n)}" data-kn="${c.id}" aria-label="Name"><button class="x" data-kd="${c.id}" aria-label="${esc(c.n)} löschen"${['beide','geb','feiertag'].includes(c.id)?' disabled style="visibility:hidden"':''}>×</button></div>`).join('')}</section>
  <section class="card"><h2>Neue Kategorie</h2><div class="dkr"><input type="color" id="knc" value="#8E5BB5" aria-label="Farbe"><input type="text" id="knn" placeholder="z. B. Arbeit, Urlaub"></div><button class="btn" id="kna" style="width:100%;margin-top:10px">Hinzufügen</button></section></div>`}
 /*LPSTART*//* ---- Einmaliger Import aus Looping (aus Bildschirmvideo ausgelesen) ---- */
 const LOOP=[{"id": "lp01", "date": "2026-12-01", "end": "", "t": "Fabi: Betriebsversammlung / Weih…", "time": "13:00", "timeEnd": "14:00", "note": ""}, {"id": "lp02", "date": "2026-12-01", "end": "", "t": "Mini Adventskalender Blocker", "time": "20:55", "timeEnd": "21:30", "note": ""}, {"id": "lp03", "date": "2026-12-02", "end": "", "t": "Fabi: DB Weihnachtsfeier", "time": "", "timeEnd": "", "note": ""}, {"id": "lp04", "date": "2026-12-03", "end": "", "t": "Mini Advents Blocker Mittags", "time": "12:30", "timeEnd": "13:30", "note": ""}, {"id": "lp05", "date": "2026-12-04", "end": "", "t": "Poker", "time": "14:30", "timeEnd": "15:30", "note": ""}, {"id": "lp06", "date": "2026-12-05", "end": "", "t": "Weihnachtsmarkt Romneburg?", "time": "", "timeEnd": "", "note": ""}, {"id": "lp07", "date": "2026-12-06", "end": "", "t": "Fabi: Essen bei Oma", "time": "", "timeEnd": "", "note": ""}, {"id": "lp08", "date": "2026-12-07", "end": "", "t": "14:00 Therapie", "time": "15:00", "timeEnd": "16:00", "note": ""}, {"id": "lp09", "date": "2026-12-08", "end": "", "t": "Lars & Sophie", "time": "", "timeEnd": "", "note": ""}, {"id": "lp10", "date": "2026-12-11", "end": "", "t": "Sabine Weihnachtsmarkt?", "time": "13:00", "timeEnd": "14:00", "note": ""}, {"id": "lp11", "date": "2026-12-12", "end": "2026-12-13", "t": "Fabi: Weihnachtsfeier Würzburg", "time": "", "timeEnd": "", "note": ""}, {"id": "lp12", "date": "2026-12-13", "end": "", "t": "Gigi: DnD", "time": "19:00", "timeEnd": "20:00", "note": ""}, {"id": "lp13", "date": "2026-12-18", "end": "", "t": "Steffis Weihnachtsfeier", "time": "18:00", "timeEnd": "23:00", "note": ""}, {"id": "lp14", "date": "2026-12-19", "end": "", "t": "Blocker Adventskalender", "time": "", "timeEnd": "", "note": ""}, {"id": "lp15", "date": "2026-12-20", "end": "2026-12-27", "t": "Dänemark", "time": "", "timeEnd": "", "note": ""}, {"id": "lp16", "date": "2027-01-14", "end": "", "t": "Gigi Salzgitter", "time": "13:00", "timeEnd": "16:30", "note": ""}, {"id": "lp17", "date": "2027-01-16", "end": "", "t": "Siegelring machen", "time": "12:00", "timeEnd": "19:00", "note": ""}, {"id": "lp18", "date": "2027-01-23", "end": "", "t": "CMT Messe", "time": "", "timeEnd": "", "note": ""}, {"id": "lp19", "date": "2027-01-27", "end": "", "t": "Weihnachtsfeier Lehrstuhl", "time": "17:30", "timeEnd": "21:30", "note": ""}, {"id": "lp20", "date": "2027-04-01", "end": "2027-04-05", "t": "London", "time": "", "timeEnd": "", "note": ""}, {"id": "lp21", "date": "2027-04-19", "end": "", "t": "Geburtstag Sabine", "time": "", "timeEnd": "", "note": ""}, {"id": "lp22", "date": "2027-05-01", "end": "", "t": "Hochzeit Karsten Franz", "time": "08:30", "timeEnd": "18:30", "note": ""}, {"id": "lp23", "date": "2027-05-06", "end": "2027-05-09", "t": "Haufen Wochenende", "time": "", "timeEnd": "", "note": "Beginnt 6.5. um 22:30, endet 9.5. um 23:30"}, {"id": "lp24", "date": "2027-05-28", "end": "2027-05-29", "t": "Fabi: FOB / ADTR", "time": "", "timeEnd": "", "note": ""}, {"id": "lp25", "date": "2027-06-02", "end": "2027-06-07", "t": "Fabi: Rock am Ring", "time": "", "timeEnd": "", "note": ""}, {"id": "lp26", "date": "2027-06-24", "end": "2027-06-27", "t": "Fabi: Jera On Air", "time": "", "timeEnd": "", "note": ""}, {"id": "lp27", "date": "2027-08-21", "end": "", "t": "Ella Geburtstag", "time": "", "timeEnd": "", "note": ""}];
 const lpNorm=t=>String(t||'').toLowerCase().replace(/^(fabi|gigi)\s*:?\s*/,'').replace(/\(\d+\/\d+\)/g,'').replace(/[…?!.]/g,'').replace(/\s+/g,' ').trim();
 const lpCat=t=>/geburtstag/i.test(t)?'geb':/\bfabi\b/i.test(t)?'fabi':/\bgigi\b/i.test(t)?'gigi':'beide';
+const lpIcon=t=>/rock am ring|fob|adtr|jera|konzert/i.test(t)?'music':/dänemark|london|urlaub/i.test(t)?'trip':/betriebsversammlung|db weihnachtsfeier|lehrstuhl|messe/i.test(t)?'work':/poker|lars|sophie|dnd|steffi|hochzeit|oma|haufen|sabine weihnachtsmarkt/i.test(t)?'friends':'misc';
 const lpTitle=t=>t.replace(/^(Fabi|Gigi)\s*:\s*/,'');
 const lpHave=x=>EV().some(e=>e.id===x.id||(lpNorm(e.title)===lpNorm(x.t)&&(e.date===x.date||evOn(e,x.date))));
 const lpNew=()=>LOOP.filter(x=>!lpHave(x));
 function lpView(){const n=lpNew();
  return `<div class="wrap"><a class="back" href="#termine">← Jurassic Dates</a><h1>Looping-Import</h1><p class="sub">${LOOP.length} Termine aus dem Video. ${n.length?n.length+' davon sind neu, die anderen gibt es schon und werden übersprungen.':'Alle sind schon in Jurassic Dates.'}</p>
  ${n.length?`<button class="btn" id="lpgo" style="width:100%;margin:6px 0 14px">${n.length} Termine importieren</button>`:''}
- ${LOOP.map(x=>{const h=lpHave(x),c=dcOf(lpCat(x.t));return `<div class="ev" style="cursor:default;${h?'opacity:.5':''}"><span class="evb" style="background:${c.c}"></span><span class="evt"><b>${esc(lpTitle(x.t))}</b><small>${dde(x.date)}${x.end?' – '+dde(x.end):''} · ${x.time?x.time+(x.timeEnd?' – '+x.timeEnd:'')+' Uhr':'Ganztägig'} · ${esc(c.n)}${lpCat(x.t)==='geb'?' · jährlich':''}</small><small>${h?'Schon vorhanden':'Neu'}</small></span></div>`}).join('')}</div>`}
-function lpImport(){let n=0;lpNew().forEach(x=>{const cat=lpCat(x.t);EV().push({id:x.id,title:lpTitle(x.t),cat,date:x.date,end:x.end||'',allDay:!x.time,time:x.time||'',timeEnd:x.timeEnd||'',rep:cat==='geb'?'y1':'',until:'',yearly:false,withYear:false,note:x.note||'',by:S.user,created:Date.now()});n++});save();return n}
+ ${LOOP.map(x=>{const h=lpHave(x),c=dcOf(lpCat(x.t));return `<div class="ev" style="cursor:default;${h?'opacity:.5':''}">${ebub({cat:lpCat(x.t),icon:lpIcon(x.t)},c)}<span class="evt"><b>${esc(lpTitle(x.t))}</b><small>${dde(x.date)}${x.end?' – '+dde(x.end):''} · ${x.time?x.time+(x.timeEnd?' – '+x.timeEnd:'')+' Uhr':'Ganztägig'} · ${esc(c.n)}${lpCat(x.t)==='geb'?' · jährlich':''}</small><small>${h?'Schon vorhanden':'Neu'}</small></span></div>`}).join('')}</div>`}
+function lpImport(){let n=0;lpNew().forEach(x=>{const cat=lpCat(x.t);EV().push({id:x.id,title:lpTitle(x.t),cat,date:x.date,end:x.end||'',allDay:!x.time,time:x.time||'',timeEnd:x.timeEnd||'',icon:lpIcon(x.t),rep:cat==='geb'?'y1':'',until:'',yearly:false,withYear:false,note:x.note||'',by:S.user,created:Date.now()});n++});save();return n}
 /*LPEND*/
 function dat(h){
  if(h==='d-neu'||h==='d-edit')return dForm(h);
  if(h==='d-kat')return dCats();
  if(h==='d-import')return lpView();
- return dHead()+(DV==='month'?monthV():weekV())+(lpNew().length?`<a class="hr" href="#d-import"><span>Looping-Import</span><em>${lpNew().length} neu</em></a>`:'')+`<a class="hr" href="#d-kat"><span>Kategorien verwalten</span><em>${DCT().length}</em></a></div>`}
+ return dHead()+(DV==='month'?monthV():DV==='week'?weekV():listV())+(lpNew().length?`<a class="hr" href="#d-import"><span>Looping-Import</span><em>${lpNew().length} neu</em></a>`:'')+`<a class="hr" href="#d-kat"><span>Kategorien verwalten</span><em>${DCT().length}</em></a></div>`}
 function bindD(h){
  const go=x=>{location.hash=x};
  $$('[data-dv]').forEach(b=>b.onclick=()=>{DV=b.dataset.dv;render()});
  $$('[data-dm]').forEach(b=>b.onclick=()=>{const d=pd(dSel()),s=+b.dataset.dm;if(DV==='month'){const n=new Date(d.getFullYear(),d.getMonth()+s,1);DSEL=dstr(n)}else DSEL=dstr(addD(d,7*s));render()});
+ $$('[data-dp]').forEach(b=>b.onclick=()=>{DPAST=b.dataset.dp==='1';render()});
+ $$('[data-dmore]').forEach(b=>b.onclick=()=>{DLN+=12;render()});
  $$('[data-ds]').forEach(b=>b.onclick=()=>{DSEL=b.dataset.ds;render()});
  $$('[data-dh]').forEach(b=>b.onclick=()=>{const k=b.dataset.dh;DHID=DHID.includes(k)?DHID.filter(x=>x!==k):[...DHID,k];render()});
  $$('[data-ev]').forEach(b=>b.onclick=()=>{DE=b.dataset.ev;DNEW='';go('d-edit')});
  $$('[data-dadd]').forEach(b=>b.onclick=()=>{DE=null;DNEW=b.dataset.dadd;go('d-neu')});
  if(g('dsv')){
-  const syncU=()=>{const c=(document.querySelector('[name=dcat]:checked')||{}).value;g('dwy').hidden=c!=='geb';g('dmulti').hidden=!!g('dy').value;g('dun').hidden=!g('dy').value};
+  const syncU=()=>{const c=(document.querySelector('[name=dcat]:checked')||{}).value;g('dwy').hidden=c!=='geb';g('dicw').hidden=c==='geb';g('dicg').hidden=c!=='geb';g('dmulti').hidden=!!g('dy').value;g('dun').hidden=!g('dy').value};
   $$('[name=dcat]').forEach(r=>r.onchange=()=>{if(r.value==='geb'){g('dy').value='y1';g('dal').checked=true;g('dtm').hidden=true}syncU()});
   g('dal').onchange=e=>{g('dtm').hidden=e.target.checked};
   g('dy').onchange=syncU;
@@ -755,7 +791,7 @@ function bindD(h){
    const rep=g('dy').value,until=rep?g('du').value:'',end=rep?'':g('de').value,allDay=g('dal').checked;
    if(end&&end<date){ms('Das Enddatum liegt vor dem Startdatum.');return}
    if(until&&until<date){ms('„Wiederholen bis“ liegt vor dem Startdatum.');return}
-   const v={title:t,cat:(document.querySelector('[name=dcat]:checked')||{}).value||'beide',date,end:end&&end>date?end:'',allDay,time:allDay?'':g('dtf').value,timeEnd:allDay?'':g('dtt').value,rep,until,yearly:false,withYear:g('dwyc').checked,note:g('dn').value.trim()};
+   const v={title:t,cat:(document.querySelector('[name=dcat]:checked')||{}).value||'beide',date,end:end&&end>date?end:'',allDay,time:allDay?'':g('dtf').value,timeEnd:allDay?'':g('dtt').value,rep,until,icon:(document.querySelector('[name=dico]:checked')||{}).value||'misc',yearly:false,withYear:g('dwyc').checked,note:g('dn').value.trim()};
    const e=h==='d-edit'?EV().find(x=>x.id===DE):null;if(e)Object.assign(e,v);else EV().push({id:uid(),by:S.user,created:Date.now(),...v});
    DSEL=date;DE=null;DNEW='';save();go('termine')};
   if(g('ddel'))two('ddel','Wirklich löschen?',()=>{S.events=EV().filter(x=>x.id!==DE);DE=null;save();go('termine')});
@@ -769,11 +805,11 @@ function bindD(h){
 
 /* ---- Startseite: Heute-Vorschau ---- */
 function todayV(){const u=S.user,now=new Date(),ds=dstr(now);HOC={};
- const ev=EV().filter(e=>evOn(e,ds)).sort(evSort),evs=ev.slice(0,3);
+ const ev=EV().filter(e=>evOn(e,ds)).concat(holOn(ds)).sort(evSort),evs=ev.slice(0,3);
  const tk=hList('day',now,u).filter(o=>!stOf(o.key)&&!swOpen(o.key)),tks=tk.slice(0,4),wk=openN(hList('week',now,u));
  tk.forEach(o=>HOC[o.key]=o);
  return `<section class="qh" id="qh"><a class="qhh" href="#termine"><span>Heutige Termine</span><em>${ev.length?ev.length:'keine'}</em></a>
- ${evs.map(e=>{const c=dcOf(e.cat);return `<a class="qr" href="#termine" data-qd="${ds}"><i style="background:${c.c}"></i><span><b>${esc(e.title)}${evAge(e,ds)}</b><small>${e.allDay||!e.time?'Ganztägig':e.time+' Uhr'} · ${esc(c.n)}</small></span></a>`}).join('')}${ev.length>3?`<a class="qm" href="#termine" data-qd="${ds}">+ ${ev.length-3} weitere</a>`:''}
+ ${evs.map(e=>{const c=dcOf(e.cat);return `<a class="qr" href="#termine" data-qd="${ds}">${ebub(e,c,32)}<span><b>${esc(e.title)}${evAge(e,ds)}</b><small>${e.allDay||!e.time?'Ganztägig':e.time+' Uhr'} · ${esc(c.n)}</small></span></a>`}).join('')}${ev.length>3?`<a class="qm" href="#termine" data-qd="${ds}">+ ${ev.length-3} weitere</a>`:''}
  <a class="qhh" href="#h-liste" data-qh="1" style="margin-top:10px"><span>Deine Aufgaben heute</span><em>${tk.length?tk.length+' offen':'alles erledigt'}</em></a>
  ${tks.map(o=>`<div class="qr"><button class="qc" data-qk="${esc(o.key)}" aria-label="${esc(o.t.title)} als erledigt markieren"></button><span><b>${esc(o.t.title)}</b><small>${esc(o.t.cat||'Allgemein')} · ${o.t.points} Pkt</small></span></div>`).join('')}${tk.length>4?`<a class="qm" href="#h-liste" data-qh="1">+ ${tk.length-4} weitere</a>`:''}
  ${wk?`<a class="qm" href="#h-liste" data-qh="week">Diese Woche noch ${wk} offen ›</a>`:''}</section>`}
