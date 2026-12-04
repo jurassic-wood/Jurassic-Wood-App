@@ -61,8 +61,8 @@ input[type=file]{width:100%;color:var(--sub)}
 .rg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .rc{position:relative;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--tx);overflow:hidden}
 .rc .rl{display:block;color:inherit;text-decoration:none}
-.sel{position:absolute;top:8px;right:8px;width:44px;height:44px;margin:0;display:grid;place-items:center;border-radius:50%;background:var(--card);border:1px solid var(--line)}
-.sel input{width:24px;height:24px;margin:0;accent-color:var(--ac)}
+.sel{position:absolute;top:2px;right:2px;width:44px;height:44px;margin:0;display:grid;place-items:center}.sel::before{content:'';position:absolute;inset:9px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.sel input{position:relative;z-index:1;width:16px;height:16px;margin:0;accent-color:var(--ac)}
 .bar{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;background:var(--card);border-top:1px solid var(--line);z-index:2}
 .bar[hidden]{display:none}
 .sn small{display:block}
@@ -326,7 +326,7 @@ function nav(h){const it=[['start','Start'],['haushalt','Haushalt'],['rezepte','
  return `<nav class="nav" aria-label="Hauptmenü">${it.map(([k,t])=>`<a href="#${k}"${(h===k||(k==='start'&&!ks.includes(h)))?' aria-current="page"':''}>${t}</a>`).join('')}</nav>`}
 
 /* ---- Rezepte und Einkauf ---- */
-const U=['Stk','g','kg','ml','l','EL','TL','Pck'],CATS=['Obst und Gemüse','Milchprodukte','Fleisch und Fisch','Backwaren','Vorrat','Tiefgekühlt','Gewürze','Getränke','Sonstiges'];
+const U=['Stk','g','kg','ml','l','EL','TL','Pck','Prise','Bund','Dose','Becher'],CATS=['Obst und Gemüse','Milchprodukte','Fleisch und Fisch','Backwaren','Vorrat','Tiefgekühlt','Gewürze','Getränke','Sonstiges'];
 let SEL=[],ZI=[],R=[];try{R=JSON.parse(localStorage.getItem('jw-r')||'[]')}catch(e){}
 const saveR=()=>{if(FBH.st!=='in'){try{localStorage.setItem('jw-r',JSON.stringify(R))}catch(e){return false}}FBH.push();return true};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -347,20 +347,36 @@ const KW=[
 ['Fleisch und Fisch',['hähnchen','hühnchen','huhn','=pute','puten','truthahn','$rind','rinder','rindfleisch','hackfleisch','=hack','=gehacktes','schwein','schinken','speck','wurst','würstchen','salami','lachs','thunfisch','fisch','garnele','shrimp','steak','filet','bacon','lamm','gulasch','schnitzel','fleisch','=ente','entenbrust','forelle']],
 ['Backwaren',['brot','brötchen','toast','baguette','tortilla','=wrap','fladen','croissant','brezel','laugen','semmel','ciabatta','pita']],
 ['Getränke',['=wasser','mineralwasser','orangensaft','apfelsaft','=saft','=wein','rotwein','weißwein','weisswein','=bier','cola','limonade','=tee','kaffee']],
-['Vorrat',['nudel','spaghetti','penne','fusilli','tagliatelle','pasta','=reis','reisnudel','mehl','haferflocken','linse','kichererbse','dose','$öl','essig','honig','senf','ketchup','mayo','sauce','soße','walnuss','mandel','cashew','erdnuss','nuss','nüsse','müsli','couscous','quinoa','bulgur','schokolade','kakao','hefe','stärke','rosinen']],
+['Vorrat',['nudel','spaghetti','penne','fusilli','tagliatelle','pasta','=reis','reisnudel','mehl','haferflocken','linse','kichererbse','dose','$öl','essig','honig','senf','ketchup','mayo','sauce','soße','walnuss','mandel','cashew','erdnuss','nuss','nüsse','müsli','couscous','quinoa','bulgur','schokolade','kakao','hefe','stärke','rosinen','sirup','sesam','tahin','tahini','orzo','gnocchi']],
 ['Obst und Gemüse',['apfel','äpfel','birne','banane','orange','zitrone','limette','beere','traube','kirsche','pfirsich','mango','ananas','melone','avocado','tomate','gurke','paprika','zwiebel','knoblauch','lauch','porree','karotte','möhre','kartoffel','kürbis','zucchini','aubergine','brokkoli','blumenkohl','kohl','spinat','salat','rucola','pilz','champignon','spargel','sellerie','fenchel','radieschen','bete','mais','erbse','bohne','petersilie','basilikum','schnittlauch','koriander','dill','minze','ingwer','=chili','gemüse','obst','schalotte','zuckerschote','pastinake','mangold']]];
 function guess(n){n=String(n||'').toLowerCase().trim();if(!n)return'Sonstiges';const t=n.split(/[^a-zäöüß]+/);for(const[c,ks]of KW)for(const k of ks){if(k[0]==='='?t.includes(k.slice(1)):k[0]==='$'?t.some(x=>x.endsWith(k.slice(1))):n.includes(k))return c}return'Sonstiges'}
 const ingRow=i=>`<div class="ir"><input class="iq" type="number" min="0" step="any" inputmode="decimal" placeholder="Menge" aria-label="Menge" value="${i.q||''}"><select class="iu" aria-label="Einheit">${U.map(u=>`<option${u===i.u?' selected':''}>${u}</option>`).join('')}</select><button class="mv" data-d="-1" aria-label="Nach oben">↑</button><input class="in" type="text" placeholder="Zutat" aria-label="Zutat" value="${esc(i.n)}"><button class="mv" data-d="1" aria-label="Nach unten">↓</button><select class="icat" aria-label="Kategorie"${i.c&&i.c!=='Sonstiges'?' data-m="1"':''}>${CATS.map(c=>`<option${c===i.c?' selected':''}>${c}</option>`).join('')}</select><button class="x" aria-label="Zutat entfernen">×</button></div>`;
 const hdRow=t=>`<div class="ir ih"><input class="ihn" type="text" placeholder="Überschrift, z. B. Für die Soße" aria-label="Zwischenüberschrift" value="${esc(t||'')}"><button class="mv" data-d="-1" aria-label="Nach oben">↑</button><button class="mv" data-d="1" aria-label="Nach unten">↓</button><button class="x" aria-label="Überschrift entfernen">×</button></div>`;
 const ingGroups=ings=>{const G=[];ings.forEach(i=>{const k=i.g||'';let x=G[G.length-1];if(!x||x[0]!==k)G.push(x=[k,[]]);x[1].push(i)});return G};
+/* Zutaten aus eingefügtem Text erkennen */
+const UMAP={g:'g',gr:'g',gramm:'g',kg:'kg',kilo:'kg',ml:'ml',l:'l',liter:'l',el:'EL',essl:'EL',esslöffel:'EL',tl:'TL',teel:'TL',teelöffel:'TL',pck:'Pck',pk:'Pck',pkg:'Pck',päckchen:'Pck',packung:'Pck',pack:'Pck',prise:'Prise',prisen:'Prise',bund:'Bund',dose:'Dose',dosen:'Dose',becher:'Becher',stk:'Stk',stück:'Stk',st:'Stk'};
+const FR={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125};
+function pNum(t){t=t.replace(/[½¼¾⅓⅔⅛]/g,m=>' '+FR[m]).trim();let v=0;t.split(/\s+/).forEach(x=>{if(/^\d+\/\d+$/.test(x)){const[a,b]=x.split('/');v+=a/b}else v+=parseFloat(x.replace(',','.'))||0});return rnd(v)}
+function parseIngs(txt){const out=[];let grp='';const kn=known();
+ txt.split(/\r?\n/).forEach(raw=>{let l=raw.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu,'').replace(/^[\s•\-–*·▪︎◦]+/,'').trim();if(!l)return;
+  if(/^(zutaten|ingredients|einkaufsliste)\s*:?$/i.test(l))return;
+  const m=l.match(/^((?:\d+(?:[.,]\d+)?|\d+\/\d+|[½¼¾⅓⅔⅛])(?:\s*(?:\d+\/\d+|[½¼¾⅓⅔⅛]))?)(?:\s*[-–]\s*[\d.,]+)?\s*([A-Za-zÄÖÜäöüß]+\.?)?\s*(.*)$/);
+  if(!m){if(/:$/.test(l)||/^(für|zum|zur|außerdem|topping|toppings|sauce|soße|dressing|marinade|teig|füllung|deko|garnitur|beilage)\b/i.test(l)&&l.split(/\s+/).length<=5){grp=l.replace(/:$/,'').trim();return}
+   const n=l.split(',')[0].trim();out.push({q:0,u:'Stk',n,g:grp});return}
+  let q=pNum(m[1]),u=(m[2]||'').replace(/\.$/,''),n=(m[3]||'').trim(),uk=UMAP[u.toLowerCase()];
+  if(u&&!uk){n=(u+' '+n).trim();u='Stk'}else u=uk||'Stk';
+  if(/^cl$/i.test(m[2]||'')){q=q*10;u='ml'}
+  n=n.split(',')[0].replace(/\s*\(.*?\)\s*/g,' ').trim();if(!n)return;
+  out.push({q,u,n,g:grp})});
+ return out.map(i=>{let c=kn[i.n.toLowerCase()];if(!c||c==='Sonstiges')c=guess(i.n);const o={q:i.q,u:i.u,n:i.n,c};if(i.g)o.g=i.g;return o})}
 function detail(r){return `<div class="wrap"><a class="back" href="#rezepte">← Rezepte</a>${r.img?`<img class="pv" src="${r.img}" alt="">`:''}<h1>${esc(r.name)}</h1>
-<section class="card"><h2>Zutaten</h2>${r.ings.length?ingGroups(r.ings).map(([k,a])=>`${k?`<h3 class="igh">${esc(k)}</h3>`:''}<ul>${a.map(i=>`<li>${i.q?rnd(i.q)+' ':''}${i.u} ${esc(i.n)}</li>`).join('')}</ul>`).join(''):'<ul><li>Keine Zutaten angegeben.</li></ul>'}<button class="btn" id="addl" style="margin-top:12px;width:100%">Zutaten einkaufen</button></section>
+<section class="card"><h2>Zutaten</h2>${r.ings.length?ingGroups(r.ings).map(([k,a])=>`${k?`<h3 class="igh">${esc(k)}</h3>`:''}<ul>${a.map(i=>`<li>${i.q?rnd(i.q)+' '+i.u+' ':''}${esc(i.n)}</li>`).join('')}</ul>`).join(''):'<ul><li>Keine Zutaten angegeben.</li></ul>'}<button class="btn" id="addl" style="margin-top:12px;width:100%">Zutaten einkaufen</button></section>
 <section class="card"><h2>Anleitung</h2><p style="white-space:pre-wrap;line-height:1.6;margin:0">${esc(r.steps)||'<span class="sub">Keine Anleitung.</span>'}</p></section>
 <div class="row"><a class="btn ghost" href="#edit-${r.id}">Bearbeiten</a><button class="btn ghost" id="del">Löschen</button></div></div>`}
 function formV(r){const e=!!r;r=r||{id:'',name:'',img:'',ings:[{q:'',u:'Stk',n:'',c:'Sonstiges'}],steps:''};
  return `<div class="wrap"><a class="back" href="#${e?'r-'+r.id:'rezepte'}">← Abbrechen</a><h1>${e?'Rezept bearbeiten':'Neues Rezept'}</h1>
 <section class="card"><label for="fn">Name</label><input id="fn" type="text" value="${esc(r.name)}"><label for="fi">Bild</label><input id="fi" type="file" accept="image/*"><img id="fp" class="pv" alt="Vorschau" ${r.img?`src="${r.img}"`:''} style="display:${r.img?'block':'none'}"></section>
-<section class="card"><h2>Zutaten</h2><div id="fl">${(()=>{let last='';return r.ings.map(i=>{const k=i.g||'',h=k!==last?hdRow(k):'';last=k;return h+ingRow(i)}).join('')})()}</div><div class="row" style="margin-top:8px"><button class="btn ghost" id="fa">+ Zutat</button><button class="btn ghost" id="fh">+ Überschrift</button></div><p class="sub" style="margin:8px 0 0">Mit einer Überschrift wie „Für die Soße“ gruppierst du die Zutaten darunter.</p></section>
+<section class="card"><h2>Zutaten</h2><div id="fl">${(()=>{let last='';return r.ings.map(i=>{const k=i.g||'',h=k!==last?hdRow(k):'';last=k;return h+ingRow(i)}).join('')})()}</div><div class="row" style="margin-top:8px"><button class="btn ghost" id="fa">+ Zutat</button><button class="btn ghost" id="fh">+ Überschrift</button></div><p class="sub" style="margin:8px 0 0">Mit einer Überschrift wie „Für die Soße“ gruppierst du die Zutaten darunter.</p><button class="btn" id="fpt" style="width:100%;margin-top:12px">Zutaten aus Text einfügen</button><div id="fpb" hidden><label for="fpx">Zutatenliste einfügen</label><textarea id="fpx" rows="8" placeholder="750 g Rosenkohl&#10;Für die Marinade&#10;3 EL Sojasauce&#10;1 Knoblauchzehe"></textarea><p class="sub" style="margin:6px 0 0">Tipp bei Screenshots: Foto öffnen, auf den Text tippen und halten, „Alles auswählen“ und „Kopieren“. Dann hier einfügen.</p><p class="sub" id="fpm" role="status"></p><button class="btn" id="fpg" style="width:100%">Übernehmen</button></div></section>
 <section class="card"><h2>Anleitung</h2><textarea id="fs" rows="8">${esc(r.steps)}</textarea></section>
 <p class="sub" id="msg" role="status"></p><button class="btn" id="fsv" style="width:100%">Speichern</button></div>`}
 function zut(){const rs=R.filter(r=>SEL.includes(r.id));ZI=merge(SEL);
@@ -392,6 +408,13 @@ function bindR(h){const m=h.match(/^(r|edit)-(.+)$/),r=m&&R.find(x=>x.id===m[2])
  let img=ed?r.img:'';
  g('fi').onchange=e=>{const f=e.target.files[0];if(f)shrink(f,d=>{img=d;g('fp').src=d;g('fp').style.display='block'})};
  g('fa').onclick=()=>g('fl').insertAdjacentHTML('beforeend',ingRow({q:'',u:'Stk',n:'',c:'Sonstiges'}));
+ g('fpt').onclick=()=>{g('fpb').hidden=!g('fpb').hidden;if(!g('fpb').hidden)g('fpx').focus()};
+ g('fpg').onclick=()=>{const L=parseIngs(g('fpx').value);if(!L.length){g('fpm').textContent='Ich habe keine Zutaten erkannt. Eine Zutat pro Zeile, bitte.';return}
+  [...g('fl').querySelectorAll('.ir:not(.ih)')].forEach(x=>{if(!x.querySelector('.in').value.trim())x.remove()});
+  let last=null;const ex=[...g('fl').querySelectorAll('.ihn')];let cur=ex.length?ex[ex.length-1].value.trim():'';let h='';
+  L.forEach(i=>{const k=i.g||'';if(k!==cur){h+=hdRow(k);cur=k}h+=ingRow(i)});
+  g('fl').insertAdjacentHTML('beforeend',h);g('fl').querySelectorAll('.ir:not(.ih) .icat').forEach(s=>{if(s.value!=='Sonstiges')s.dataset.m='1'});
+  g('fpx').value='';g('fpb').hidden=true;g('fpm').textContent='';g('msg').textContent=L.length+' Zutaten übernommen. Prüf sie kurz und speichere dann.'};
  g('fh').onclick=()=>{g('fl').insertAdjacentHTML('beforeend',hdRow('')+ingRow({q:'',u:'Stk',n:'',c:'Sonstiges'}));const h=g('fl').querySelectorAll('.ihn');h[h.length-1].focus()};
  g('fl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const row=b.closest('.ir');if(b.classList.contains('x'))return row.remove();if(b.classList.contains('mv')){const o=b.dataset.d==='-1'?row.previousElementSibling:row.nextElementSibling;if(!o)return;b.dataset.d==='-1'?o.before(row):o.after(row);row.classList.add('moved');setTimeout(()=>row.classList.remove('moved'),400);b.focus()}};
  g('fl').onchange=e=>{const row=e.target.closest('.ir'),sel=row&&row.querySelector('.icat');if(!sel)return;if(e.target.classList.contains('icat')){sel.dataset.m='1';return}
