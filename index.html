@@ -224,6 +224,8 @@ button.gp{border:0;cursor:pointer;font-family:inherit}
 .dkr input[type=text]{flex:1;min-width:0}
 input[type=time]{width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
 [hidden]{display:none!important}
+.ir.ih{display:flex;align-items:center;gap:8px;border-top:2px solid var(--ac);margin-top:8px}.ir.ih .ihn{flex:1;min-width:0;font-weight:700}
+.igh{margin:14px 0 4px;font-size:16px;color:var(--ac)}.igh+ul{margin-top:0}
 .pvh{margin-top:14px;padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}.pvh b{display:block}.pvh span{display:block;font-size:13px;color:var(--sub)}
 .pvr{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--line)}.pvr span{flex:1;min-width:0}.pvr b{display:block;font-size:15px}.pvr small{display:block;font-size:13px;color:var(--sub)}
 .qr>.evi,.pvr>.av,.nr .av{flex:0 0 auto!important}
@@ -346,14 +348,16 @@ const KW=[
 ['Obst und Gemüse',['apfel','äpfel','birne','banane','orange','zitrone','limette','beere','traube','kirsche','pfirsich','mango','ananas','melone','avocado','tomate','gurke','paprika','zwiebel','knoblauch','lauch','porree','karotte','möhre','kartoffel','kürbis','zucchini','aubergine','brokkoli','blumenkohl','kohl','spinat','salat','rucola','pilz','champignon','spargel','sellerie','fenchel','radieschen','bete','mais','erbse','bohne','petersilie','basilikum','schnittlauch','koriander','dill','minze','ingwer','=chili','gemüse','obst','schalotte','zuckerschote','pastinake','mangold']]];
 function guess(n){n=String(n||'').toLowerCase().trim();if(!n)return'Sonstiges';const t=n.split(/[^a-zäöüß]+/);for(const[c,ks]of KW)for(const k of ks){if(k[0]==='='?t.includes(k.slice(1)):k[0]==='$'?t.some(x=>x.endsWith(k.slice(1))):n.includes(k))return c}return'Sonstiges'}
 const ingRow=i=>`<div class="ir"><input class="iq" type="number" min="0" step="any" inputmode="decimal" placeholder="Menge" aria-label="Menge" value="${i.q||''}"><select class="iu" aria-label="Einheit">${U.map(u=>`<option${u===i.u?' selected':''}>${u}</option>`).join('')}</select><input class="in" type="text" placeholder="Zutat" aria-label="Zutat" value="${esc(i.n)}"><select class="ic" aria-label="Kategorie"${i.c&&i.c!=='Sonstiges'?' data-m="1"':''}>${CATS.map(c=>`<option${c===i.c?' selected':''}>${c}</option>`).join('')}</select><button class="x" aria-label="Zutat entfernen">×</button></div>`;
+const hdRow=t=>`<div class="ir ih"><input class="ihn" type="text" placeholder="Überschrift, z. B. Für die Soße" aria-label="Zwischenüberschrift" value="${esc(t||'')}"><button class="x" aria-label="Überschrift entfernen">×</button></div>`;
+const ingGroups=ings=>{const G=[];ings.forEach(i=>{const k=i.g||'';let x=G[G.length-1];if(!x||x[0]!==k)G.push(x=[k,[]]);x[1].push(i)});return G};
 function detail(r){return `<div class="wrap"><a class="back" href="#rezepte">← Rezepte</a>${r.img?`<img class="pv" src="${r.img}" alt="">`:''}<h1>${esc(r.name)}</h1>
-<section class="card"><h2>Zutaten</h2><ul>${r.ings.map(i=>`<li>${i.q?rnd(i.q)+' ':''}${i.u} ${esc(i.n)}</li>`).join('')||'<li>Keine Zutaten angegeben.</li>'}</ul><button class="btn" id="addl" style="margin-top:12px;width:100%">Zutaten einkaufen</button></section>
+<section class="card"><h2>Zutaten</h2>${r.ings.length?ingGroups(r.ings).map(([k,a])=>`${k?`<h3 class="igh">${esc(k)}</h3>`:''}<ul>${a.map(i=>`<li>${i.q?rnd(i.q)+' ':''}${i.u} ${esc(i.n)}</li>`).join('')}</ul>`).join(''):'<ul><li>Keine Zutaten angegeben.</li></ul>'}<button class="btn" id="addl" style="margin-top:12px;width:100%">Zutaten einkaufen</button></section>
 <section class="card"><h2>Anleitung</h2><p style="white-space:pre-wrap;line-height:1.6;margin:0">${esc(r.steps)||'<span class="sub">Keine Anleitung.</span>'}</p></section>
 <div class="row"><a class="btn ghost" href="#edit-${r.id}">Bearbeiten</a><button class="btn ghost" id="del">Löschen</button></div></div>`}
 function formV(r){const e=!!r;r=r||{id:'',name:'',img:'',ings:[{q:'',u:'Stk',n:'',c:'Sonstiges'}],steps:''};
  return `<div class="wrap"><a class="back" href="#${e?'r-'+r.id:'rezepte'}">← Abbrechen</a><h1>${e?'Rezept bearbeiten':'Neues Rezept'}</h1>
 <section class="card"><label for="fn">Name</label><input id="fn" type="text" value="${esc(r.name)}"><label for="fi">Bild</label><input id="fi" type="file" accept="image/*"><img id="fp" class="pv" alt="Vorschau" ${r.img?`src="${r.img}"`:''} style="display:${r.img?'block':'none'}"></section>
-<section class="card"><h2>Zutaten</h2><div id="fl">${r.ings.map(ingRow).join('')}</div><button class="btn ghost" id="fa" style="margin-top:8px">+ Zutat</button></section>
+<section class="card"><h2>Zutaten</h2><div id="fl">${(()=>{let last='';return r.ings.map(i=>{const k=i.g||'',h=k!==last?hdRow(k):'';last=k;return h+ingRow(i)}).join('')})()}</div><div class="row" style="margin-top:8px"><button class="btn ghost" id="fa">+ Zutat</button><button class="btn ghost" id="fh">+ Überschrift</button></div><p class="sub" style="margin:8px 0 0">Mit einer Überschrift wie „Für die Soße“ gruppierst du die Zutaten darunter.</p></section>
 <section class="card"><h2>Anleitung</h2><textarea id="fs" rows="8">${esc(r.steps)}</textarea></section>
 <p class="sub" id="msg" role="status"></p><button class="btn" id="fsv" style="width:100%">Speichern</button></div>`}
 function zut(){const rs=R.filter(r=>SEL.includes(r.id));ZI=merge(SEL);
@@ -385,12 +389,13 @@ function bindR(h){const m=h.match(/^(r|edit)-(.+)$/),r=m&&R.find(x=>x.id===m[2])
  let img=ed?r.img:'';
  g('fi').onchange=e=>{const f=e.target.files[0];if(f)shrink(f,d=>{img=d;g('fp').src=d;g('fp').style.display='block'})};
  g('fa').onclick=()=>g('fl').insertAdjacentHTML('beforeend',ingRow({q:'',u:'Stk',n:'',c:'Sonstiges'}));
+ g('fh').onclick=()=>{g('fl').insertAdjacentHTML('beforeend',hdRow('')+ingRow({q:'',u:'Stk',n:'',c:'Sonstiges'}));const h=g('fl').querySelectorAll('.ihn');h[h.length-1].focus()};
  g('fl').onclick=e=>{if(e.target.classList.contains('x'))e.target.closest('.ir').remove()};
  g('fl').onchange=e=>{const row=e.target.closest('.ir'),sel=row&&row.querySelector('.ic');if(!sel)return;if(e.target.classList.contains('ic')){sel.dataset.m='1';return}
   if(e.target.classList.contains('in')&&!sel.dataset.m){const n=e.target.value.trim().toLowerCase();let c=known()[n];if(!c||c==='Sonstiges')c=guess(n);if(c!=='Sonstiges')sel.value=c}};
  g('fsv').onclick=()=>{const name=g('fn').value.trim(),ms=t=>g('msg').textContent=t;
   if(!name)return ms('Bitte gib dem Rezept einen Namen.');
-  const ings=[...document.querySelectorAll('.ir')].map(x=>({q:+x.querySelector('.iq').value||0,u:x.querySelector('.iu').value,n:x.querySelector('.in').value.trim(),c:x.querySelector('.ic').value})).filter(i=>i.n);
+  let cg='';const ings=[...document.querySelectorAll('#fl .ir')].map(x=>{if(x.classList.contains('ih')){cg=x.querySelector('.ihn').value.trim();return null}const i={q:+x.querySelector('.iq').value||0,u:x.querySelector('.iu').value,n:x.querySelector('.in').value.trim(),c:x.querySelector('.ic').value};if(cg)i.g=cg;return i}).filter(i=>i&&i.n);
   const rec={id:ed?r.id:uid(),name,img,ings,steps:g('fs').value},old=R;
   R=ed?R.map(x=>x.id===rec.id?rec:x):[rec,...R];
   if(!saveR()){R=old;return ms('Der Speicher ist voll. Wähle ein kleineres Bild oder lösche ein altes Rezept.')}
