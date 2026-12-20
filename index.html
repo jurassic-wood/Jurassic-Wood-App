@@ -274,8 +274,16 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 /* Bild-Design (Weihnachten / Winter) */
 html.pic{--bg:rgba(255,255,255,.6);--card:rgba(250,246,241,.84);--tile:rgba(250,246,241,.84);--line:rgba(255,255,255,.7);--tx:#1E2740;--sub:#575766;--ac:#22385E;--ink:#FFFFFF;background:#4b4a57}
 html.pic body{background:transparent}
-html.pic body::before{content:'';position:fixed;inset:0;z-index:-1;background:#4b4a57 var(--bgimg) center top/cover no-repeat}
+html.pic body::before{content:'';position:fixed;left:0;right:0;top:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:-1;background:#d8cbc6 var(--bgimg) center bottom/cover no-repeat}
+html.pic body::after{content:'';position:fixed;left:0;right:0;top:0;height:55%;z-index:-1;pointer-events:none;background:var(--bgimg) center top/100% auto no-repeat;-webkit-mask-image:linear-gradient(#000 55%,transparent 95%);mask-image:linear-gradient(#000 55%,transparent 95%)}
 html.pic .scene{display:none}
+html.pic[data-season=autumn]{--tx:#3A2516;--sub:#6B5240;--ac:#8A4A1F;--card:rgba(255,248,238,.84);--tile:rgba(255,248,238,.84);background:#c9a77f}
+html.pic[data-season=halloween]{--tx:#33221A;--sub:#6B5240;--ac:#9A4A14;--card:rgba(255,246,236,.84);--tile:rgba(255,246,236,.84);background:#c9a77f}
+html.pic[data-season=summer]{--tx:#22301A;--sub:#55664A;--ac:#3E6B2A;--card:rgba(255,252,240,.84);--tile:rgba(255,252,240,.84);background:#b9c98f}
+html.pic[data-season=spring]{--tx:#26331F;--sub:#55664A;--ac:#4F7A3A;--card:rgba(255,252,244,.84);--tile:rgba(255,252,244,.84);background:#c9cfa9}
+html.pic[data-season=autumn] body::before,html.pic[data-season=halloween] body::before{background-color:#f0dcc0}
+html.pic[data-season=summer] body::before,html.pic[data-season=spring] body::before{background-color:#f3ecd4}
+html.pic.lt body::after{background:linear-gradient(rgba(255,248,236,.6),rgba(255,248,236,0) 32%),var(--bgimg) center top/100% auto no-repeat}
 html.pic :is(.card,.mt,.qh,.hr,.ev,.mc,.vt,.me,.tile,.dfc,.rc,.nr,.pick button,.tabs a,.wk button,.gp,.wda,.seg2 button,.ir,.nbar,.si,.tc,.pvh,.dcc){-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);box-shadow:0 4px 18px rgba(40,30,30,.12)}
 html.pic :is(.card,.mt,.qh,.hr,.ev,.mc,.vt,.me,.tile,.dfc,.rc,.nr,.pick button,.tabs a,.wk button,.wda,.seg2 button){background:var(--card);border-color:rgba(255,255,255,.75)}
 html.pic .mt,html.pic .qh,html.pic .card{border-radius:24px}
@@ -283,6 +291,7 @@ html.pic .mt svg{color:#2A2F45;opacity:.85}
 html.pic h1{color:var(--tx)}
 html.pic :is(.wrap>h1,.top h1,.gh h1,.wrap>.back,.gb,.top .sub,.wrap>h1+.sub,.wrap>.back+h1+.sub){color:#fff;text-shadow:0 2px 10px rgba(20,15,25,.45)}
 html.pic .wrap>.back{font-size:18px}
+html.pic.lt :is(.wrap>h1,.top h1,.gh h1,.wrap>.back,.gb,.top .sub,.wrap>h1+.sub,.wrap>.back+h1+.sub){color:var(--tx);text-shadow:0 0 10px rgba(255,250,240,.95),0 0 3px rgba(255,250,240,.9)}
 html.pic .gh{grid-template-columns:44px 1fr 48px}
 html.pic .gh h1{text-align:left;font-size:26px}
 html.pic .gp{width:48px;height:48px;border-radius:14px;background:var(--card);color:var(--tx);border:1px solid rgba(255,255,255,.75)}
@@ -898,10 +907,10 @@ function deco(){const d=$('#deco');d.innerHTML='';if(!S.anim)return;const se=cur
  for(let i=0;i<16;i++){const e=document.createElement('span'),s=6+Math.random()*10;e.className='p '+se;
   e.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;background:${cols[i%cols.length]};animation-duration:${9+Math.random()*10}s;animation-delay:-${Math.random()*12}s;--dx:${(Math.random()*80-40)|0}px;--rot:${(Math.random()*360)|0}deg`;d.appendChild(e)}}
 /* Saison-Hintergrundbilder: Datei im Repo neben index.html. Weitere Jahreszeiten einfach hier ergänzen, z. B. spring:'fruehling.jpg' */
-const BGI={winter:'winter.jpg',xmas:'winter.jpg'};
-function theme(){const se=cur(),h=document.documentElement;h.dataset.season=se;const b=BGI[se];h.classList.toggle('pic',!!b);if(b)h.style.setProperty('--bgimg',`url("${b}")`);else h.style.removeProperty('--bgimg');deco()}
+const BGI={winter:'winter.jpg',xmas:'weihnachten.jpg',autumn:'herbst.jpg',halloween:'halloween.jpg',spring:'fruehling.jpg',summer:'sommer.jpg'},BGL=['autumn','halloween','spring','summer'];
+function theme(){const se=cur(),h=document.documentElement;h.dataset.season=se;const b=BGI[se];h.classList.toggle('pic',!!b);h.classList.toggle('lt',BGL.includes(se));if(b)h.style.setProperty('--bgimg',`url("${b}")`);else h.style.removeProperty('--bgimg');deco()}
 function hint(){const e=g('seh');if(e)e.innerHTML='Aktuell wirksam: <b>'+SE[cur()]+'</b>'}
-function render(){const h=location.hash.slice(1)||'start';{const se=cur(),hh=document.documentElement,bi=BGI[se];hh.dataset.season=se;hh.classList.toggle('pic',!!bi);if(bi)hh.style.setProperty('--bgimg',`url("${bi}")`);else hh.style.removeProperty('--bgimg')}if(!$('#deco').firstChild)deco();
+function render(){const h=location.hash.slice(1)||'start';{const se=cur(),hh=document.documentElement,bi=BGI[se];hh.dataset.season=se;hh.classList.toggle('pic',!!bi);hh.classList.toggle('lt',BGL.includes(se));if(bi)hh.style.setProperty('--bgimg',`url("${bi}")`);else hh.style.removeProperty('--bgimg')}if(!$('#deco').firstChild)deco();
  if(FBH.st!=='in'&&FBH.st!=='offline'){$('#app').innerHTML=gateV();bindGate();return}
  note=FBH.st==='offline'?'<p class="sub">Offline-Modus: '+esc(FBH.why||'Firebase ist nicht erreichbar.')+' Die Daten bleiben nur auf diesem Gerät.</p>':FBH.warn?'<p class="sub" role="alert">'+esc(FBH.warn)+'</p>':'';
  const v=!S.user?picker():isR(h)?rez(h):isH(h)?hau(h):isV(h)?rei(h):isG(h)?spi(h):isD(h)?dat(h):M[h]?module(h):h==='einstellungen'?settings():home();
