@@ -274,7 +274,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 /* Bild-Design (Weihnachten / Winter) */
 html.pic{--bg:rgba(255,255,255,.6);--card:rgba(250,246,241,.84);--tile:rgba(250,246,241,.84);--line:rgba(255,255,255,.7);--tx:#1E2740;--sub:#575766;--ac:#22385E;--ink:#FFFFFF;background:#4b4a57}
 html.pic body{background:transparent}
-html.pic body::before{content:'';position:fixed;left:0;right:0;top:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:-1;background:#d8cbc6 var(--bgimg) center bottom/cover no-repeat}
+html.pic body::before{content:'';position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;background:#d8cbc6 var(--bgimg) center bottom/cover no-repeat}
 html.pic body::after{content:'';position:fixed;left:0;right:0;top:0;height:55%;z-index:-1;pointer-events:none;background:var(--bgimg) center top/100% auto no-repeat;-webkit-mask-image:linear-gradient(#000 55%,transparent 95%);mask-image:linear-gradient(#000 55%,transparent 95%)}
 html.pic .scene{display:none}
 html.pic[data-season=autumn]{--tx:#3A2516;--sub:#6B5240;--ac:#8A4A1F;--card:rgba(255,248,238,.84);--tile:rgba(255,248,238,.84);background:#c9a77f}
@@ -299,7 +299,7 @@ html.pic .vt [aria-selected=true],html.pic .tabs a[aria-current],html.pic .seg2 
 html.pic .mc{border-radius:14px}
 html.pic .mc[aria-current]{background:var(--ac);color:#fff;border-color:var(--ac)}html.pic .mc[aria-current] b{color:#fff}
 html.pic .mc.out{opacity:.55}
-html.pic .nav{background:rgba(250,246,241,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.8);border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(40,30,30,.15)}
+html.pic .nav{background:rgba(250,246,241,.62);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);border-top:1px solid rgba(255,255,255,.8);border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(40,30,30,.15)}
 html.pic .nav a{color:#3A3F55}html.pic .nav a[aria-current]{color:var(--ac)}
 html.pic input[type=text],html.pic input[type=search],html.pic input[type=email],html.pic input[type=password],html.pic textarea,html.pic select,html.pic input[type=number],html.pic input[type=date],html.pic input[type=time]{background:rgba(255,255,255,.7);border-color:rgba(255,255,255,.85)}
 html.pic .btn.ghost{background:rgba(250,246,241,.75);border-color:rgba(255,255,255,.8)}
