@@ -268,6 +268,32 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .qc.on{background:var(--ac)}.qc.on::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);font-weight:700;font-size:15px}
 .qm{display:block;min-height:36px;padding-top:8px;color:var(--ac);font-size:14px;font-weight:700;text-decoration:none;border-top:1px solid var(--line)}
 .dchk input:checked+span{text-decoration:none;color:var(--tx)}
+/* Navigation mit Symbolen */
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;font-size:11px;line-height:1.1}
+.nav a svg{flex:none}
+/* Bild-Design (Weihnachten / Winter) */
+html.pic{--bg:rgba(255,255,255,.6);--card:rgba(250,246,241,.84);--tile:rgba(250,246,241,.84);--line:rgba(255,255,255,.7);--tx:#1E2740;--sub:#575766;--ac:#22385E;--ink:#FFFFFF;background:#4b4a57}
+html.pic body{background:transparent}
+html.pic body::before{content:'';position:fixed;inset:0;z-index:-1;background:#4b4a57 var(--bgimg) center top/cover no-repeat}
+html.pic .scene{display:none}
+html.pic :is(.card,.mt,.qh,.hr,.ev,.mc,.vt,.me,.tile,.dfc,.rc,.nr,.pick button,.tabs a,.wk button,.gp,.wda,.seg2 button,.ir,.nbar,.si,.tc,.pvh,.dcc){-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);box-shadow:0 4px 18px rgba(40,30,30,.12)}
+html.pic :is(.card,.mt,.qh,.hr,.ev,.mc,.vt,.me,.tile,.dfc,.rc,.nr,.pick button,.tabs a,.wk button,.wda,.seg2 button){background:var(--card);border-color:rgba(255,255,255,.75)}
+html.pic .mt,html.pic .qh,html.pic .card{border-radius:24px}
+html.pic .mt svg{color:#2A2F45;opacity:.85}
+html.pic h1{color:var(--tx)}
+html.pic :is(.wrap>h1,.top h1,.gh h1,.wrap>.back,.gb,.top .sub,.wrap>h1+.sub,.wrap>.back+h1+.sub){color:#fff;text-shadow:0 2px 10px rgba(20,15,25,.45)}
+html.pic .wrap>.back{font-size:18px}
+html.pic .gh{grid-template-columns:44px 1fr 48px}
+html.pic .gh h1{text-align:left;font-size:26px}
+html.pic .gp{width:48px;height:48px;border-radius:14px;background:var(--card);color:var(--tx);border:1px solid rgba(255,255,255,.75)}
+html.pic .vt [aria-selected=true],html.pic .tabs a[aria-current],html.pic .seg2 button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+html.pic .mc{border-radius:14px}
+html.pic .mc[aria-current]{background:var(--ac);color:#fff;border-color:var(--ac)}html.pic .mc[aria-current] b{color:#fff}
+html.pic .mc.out{opacity:.55}
+html.pic .nav{background:rgba(250,246,241,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.8);border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(40,30,30,.15)}
+html.pic .nav a{color:#3A3F55}html.pic .nav a[aria-current]{color:var(--ac)}
+html.pic input[type=text],html.pic input[type=search],html.pic input[type=email],html.pic input[type=password],html.pic textarea,html.pic select,html.pic input[type=number],html.pic input[type=date],html.pic input[type=time]{background:rgba(255,255,255,.7);border-color:rgba(255,255,255,.85)}
+html.pic .btn.ghost{background:rgba(250,246,241,.75);border-color:rgba(255,255,255,.8)}
 @keyframes fall{to{transform:translate3d(var(--dx),110vh,0) rotate(var(--rot))}}
 @keyframes rise{to{transform:translate3d(var(--dx),-110vh,0)}}
 </style>
@@ -323,7 +349,8 @@ function settings(){const u=S.user;return `<div class="wrap"><a class="back" hre
 <section class="card"><h2>Saison-Dekoration</h2><p class="sub">„Automatisch“ wählt das Design nach dem Datum. Eine feste Auswahl gilt das ganze Jahr, bis du wieder auf „Automatisch“ stellst.</p><div class="sg" role="radiogroup" aria-label="Saison-Dekoration">${Object.keys(SE).map(k=>`<label class="so"><input type="radio" name="se" value="${k}"${(SE[S.season]?S.season:'auto')===k?' checked':''}><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${SIC[k]}</svg><span><b>${SE[k]}</b><small>${k==='auto'?'je nach Jahreszeit':k==='off'?'Standard-Design':SEA[k].r}</small></span></label>`).join('')}</div><p class="sub" id="seh"></p><label class="chk"><input type="checkbox" id="an"${S.anim?' checked':''}> Animationen anzeigen</label></section>
 <section class="card"><h2>Bahn-Freitickets</h2><label for="ft">Freitickets pro Jahr (${P[u].n})</label><input id="ft" type="number" min="0" inputmode="numeric" value="${Number(S.tickets[u])||''}"><p class="sub">Fabi und Gigi haben jeweils ein eigenes Kontingent.</p></section>${FBH.st==='in'?`<section class="card"><h2>Konto</h2><p class="sub">Angemeldet als ${esc(FBH.email)}.</p><button class="btn ghost" id="lo">Abmelden</button></section>`:''}${note}</div>`}
 function nav(h){const it=[['start','Start'],['haushalt','Haushalt'],['rezepte','Rezepte'],['reisen','Reisen'],['spiele','Spiele'],['termine','Termine'],['einstellungen','Profil']],ks=it.map(i=>i[0]);
- return `<nav class="nav" aria-label="Hauptmenü">${it.map(([k,t])=>`<a href="#${k}"${(h===k||(k==='start'&&!ks.includes(h)))?' aria-current="page"':''}>${t}</a>`).join('')}</nav>`}
+ const NI={start:'<path d="M7 22L24 8l17 14"/><path d="M11 19v21h26V19"/><path d="M20 40V29h8v11"/>',haushalt:BIG.broom,rezepte:BIG.pot2,reisen:BIG.case,spiele:BIG.meeple,termine:BIG.cal,einstellungen:'<circle cx="24" cy="16" r="8"/><path d="M8 42c0-9 7-15 16-15s16 6 16 15"/>'};
+ return `<nav class="nav" aria-label="Hauptmenü">${it.map(([k,t])=>{const on=h===k||(k==='start'&&!ks.includes(h));return `<a href="#${k}"${on?' aria-current="page"':''}><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="${on?3.6:3}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NI[k]}</svg><span>${t}</span></a>`}).join('')}</nav>`}
 
 /* ---- Rezepte und Einkauf ---- */
 const U=['Stk','g','kg','ml','l','EL','TL','Pck','Prise','Bund','Dose','Becher'],CATS=['Obst und Gemüse','Milchprodukte','Fleisch und Fisch','Backwaren','Vorrat','Tiefgekühlt','Gewürze','Getränke','Sonstiges'];
@@ -870,9 +897,11 @@ function deco(){const d=$('#deco');d.innerHTML='';if(!S.anim)return;const se=cur
  cols={autumn:['#E0A458','#D98C5F','#C96F3B'],winter:['#FFFFFF','#B9CDE3'],xmas:['#FFFFFF','#B9CDE3','#F4C46A'],halloween:['#F08A24','#8E5BB5','#F4ECDD'],spring:['#F4B6C8','#CFE6A8'],summer:['#F2B53B','#FFE08A']}[se];if(!cols)return;
  for(let i=0;i<16;i++){const e=document.createElement('span'),s=6+Math.random()*10;e.className='p '+se;
   e.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;background:${cols[i%cols.length]};animation-duration:${9+Math.random()*10}s;animation-delay:-${Math.random()*12}s;--dx:${(Math.random()*80-40)|0}px;--rot:${(Math.random()*360)|0}deg`;d.appendChild(e)}}
-function theme(){document.documentElement.dataset.season=cur();deco()}
+/* Saison-Hintergrundbilder: Datei im Repo neben index.html. Weitere Jahreszeiten einfach hier ergänzen, z. B. spring:'fruehling.jpg' */
+const BGI={winter:'winter.jpg',xmas:'winter.jpg'};
+function theme(){const se=cur(),h=document.documentElement;h.dataset.season=se;const b=BGI[se];h.classList.toggle('pic',!!b);if(b)h.style.setProperty('--bgimg',`url("${b}")`);else h.style.removeProperty('--bgimg');deco()}
 function hint(){const e=g('seh');if(e)e.innerHTML='Aktuell wirksam: <b>'+SE[cur()]+'</b>'}
-function render(){const h=location.hash.slice(1)||'start';document.documentElement.dataset.season=cur();if(!$('#deco').firstChild)deco();
+function render(){const h=location.hash.slice(1)||'start';{const se=cur(),hh=document.documentElement,bi=BGI[se];hh.dataset.season=se;hh.classList.toggle('pic',!!bi);if(bi)hh.style.setProperty('--bgimg',`url("${bi}")`);else hh.style.removeProperty('--bgimg')}if(!$('#deco').firstChild)deco();
  if(FBH.st!=='in'&&FBH.st!=='offline'){$('#app').innerHTML=gateV();bindGate();return}
  note=FBH.st==='offline'?'<p class="sub">Offline-Modus: '+esc(FBH.why||'Firebase ist nicht erreichbar.')+' Die Daten bleiben nur auf diesem Gerät.</p>':FBH.warn?'<p class="sub" role="alert">'+esc(FBH.warn)+'</p>':'';
  const v=!S.user?picker():isR(h)?rez(h):isH(h)?hau(h):isV(h)?rei(h):isG(h)?spi(h):isD(h)?dat(h):M[h]?module(h):h==='einstellungen'?settings():home();
